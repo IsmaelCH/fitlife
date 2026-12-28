@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class AdminController extends Controller
 {
@@ -33,21 +34,40 @@ class AdminController extends Controller
             'is_admin' => 'sometimes|boolean',
         ]);
 
-        User::create([
+        $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => bcrypt($validated['password']),
             'is_admin' => (bool) ($validated['is_admin'] ?? false),
         ]);
 
+        if ($user->is_admin) {
+            $this->logRoleChange($request, $user);
+        }
+
         return redirect()->route('admin.users.index')->with('success', 'User created.');
     }
 
-    public function toggleAdmin(User $user)
+    public function toggleAdmin(Request $request, User $user)
     {
         $user->is_admin = ! $user->is_admin;
         $user->save();
 
+        $this->logRoleChange($request, $user);
+
         return back()->with('success', 'Admin status updated.');
+    }
+
+    // Security log: who changed the role of which user
+    private function logRoleChange(Request $request, User $user): void
+    {
+        Log::channel('security')->warning('Admin role changed', [
+            'by_user_id' => $request->user()->id,
+            'by_email' => $request->user()->email,
+            'user_id' => $user->id,
+            'user_email' => $user->email,
+            'is_admin' => $user->is_admin,
+            'ip' => $request->ip(),
+        ]);
     }
 }
