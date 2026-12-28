@@ -51,7 +51,7 @@ class NewsController extends Controller
     public function show(News $news)
     {
         // Future news does not exist yet for other people
-        abort_unless(News::visibleTo(auth()->user())->whereKey($news->id)->exists(), 404);
+        abort_unless($news->isVisibleTo(auth()->user()), 404);
 
         $news->load(['user', 'tags', 'comments.user']);
         

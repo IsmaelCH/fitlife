@@ -57,4 +57,9 @@ class News extends Model
             }
         });
     }
+
+    public function isVisibleTo(?User $user): bool
+    {
+        return static::visibleTo($user)->whereKey($this->id)->exists();
+    }
 }

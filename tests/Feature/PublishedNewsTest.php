@@ -2,6 +2,7 @@
 
 use App\Models\News;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 
 beforeEach(function () {
     $this->writer = User::factory()->create();
@@ -41,4 +42,41 @@ test('the writer and the admin see future news', function () {
         $this->get('/news')->assertSee('Future news');
         $this->get(route('news.show', $this->future))->assertOk();
     }
+});
+
+test('news with the current Belgian time is visible immediately', function () {
+    $this->travelTo(Carbon::parse('2026-12-28 17:30', 'Europe/Brussels'));
+
+    $this->actingAs($this->writer)->post(route('news.store'), [
+        'title' => 'News of today',
+        'content' => 'Text',
+        'published_at' => '2026-12-28T17:25',
+    ]);
+    $this->actingAs($this->writer)->post(route('news.store'), [
+        'title' => 'News of tonight',
+        'content' => 'Text',
+        'published_at' => '2026-12-28T17:35',
+    ]);
+    auth()->logout();
+
+    $this->get('/news')->assertSee('News of today')->assertDontSee('News of tonight');
+});
+
+test('a user cannot comment on news that he cannot see', function () {
+    $this->actingAs(User::factory()->create());
+
+    $this->post(route('news.comments.store', $this->future), ['body' => 'Hello'])->assertNotFound();
+    $this->postJson(route('news.comments.store', $this->future), ['body' => 'Hello'])->assertNotFound();
+    expect($this->future->comments()->count())->toBe(0);
+
+    $this->post(route('news.comments.store', $this->old), ['body' => 'Hello'])->assertRedirect();
+    expect($this->old->comments()->count())->toBe(1);
+});
+
+test('the writer can comment on his own future news', function () {
+    $this->actingAs($this->writer)
+        ->post(route('news.comments.store', $this->future), ['body' => 'Hello'])
+        ->assertRedirect();
+
+    expect($this->future->comments()->count())->toBe(1);
 });

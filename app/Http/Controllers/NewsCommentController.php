@@ -10,6 +10,9 @@ class NewsCommentController extends Controller
 {
     public function store(Request $request, News $news)
     {
+        // Nobody can comment on news that he cannot see
+        abort_unless($news->isVisibleTo($request->user()), 404);
+
         $validated = $request->validate([
             'body' => 'required|string|max:1000',
         ]);
