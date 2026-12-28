@@ -21,7 +21,8 @@ class NewsController extends Controller
     // PUBLIC: list
     public function index(Request $request)
     {
-        $query = News::with(['user', 'tags'])
+        $query = News::visibleTo($request->user())
+            ->with(['user', 'tags'])
             ->orderByDesc('published_at');
 
         // Search by title or content
@@ -49,6 +50,9 @@ class NewsController extends Controller
     // PUBLIC: detail
     public function show(News $news)
     {
+        // Future news does not exist yet for other people
+        abort_unless(News::visibleTo(auth()->user())->whereKey($news->id)->exists(), 404);
+
         $news->load(['user', 'tags', 'comments.user']);
         
         // Si es una petición AJAX, devolver JSON
