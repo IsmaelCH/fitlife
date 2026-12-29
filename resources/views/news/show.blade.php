@@ -120,7 +120,7 @@
 
                             @auth
                                 @if(auth()->user()->can('admin') || auth()->id() === $c->user_id)
-                                    <form method="POST" action="{{ route('news.comments.destroy', $c) }}" class="mt-3" onsubmit="return confirm('Delete this comment?');">
+                                    <form method="POST" action="{{ route('news.comments.destroy', $c) }}" class="mt-3" data-confirm="Delete this comment?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="text-xs text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 font-medium flex items-center gap-1 transition-colors">

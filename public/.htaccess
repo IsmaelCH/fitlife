@@ -1,3 +1,13 @@
+# Security headers for files Apache serves directly (build assets, images,
+# favicon), which never pass through Laravel's SecurityHeaders middleware.
+<IfModule mod_headers.c>
+    # "set" (not "always set") replaces the value Laravel already sent instead of duplicating it.
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "DENY"
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

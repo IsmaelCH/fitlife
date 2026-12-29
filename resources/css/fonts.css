@@ -1,0 +1,4 @@
+/* Self-hosted Figtree, replacing fonts.bunny.net so no third-party resource needs SRI. */
+@import '@fontsource/figtree/400.css';
+@import '@fontsource/figtree/500.css';
+@import '@fontsource/figtree/600.css';
