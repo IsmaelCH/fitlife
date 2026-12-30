@@ -2,84 +2,53 @@
 
 use App\Models\User;
 
-test('profile page is displayed', function () {
-    $user = User::factory()->create();
+test('profile edit page is displayed', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('profiles.edit'))
+        ->assertOk();
+});
 
-    $response = $this
-        ->actingAs($user)
-        ->get('/profile');
-
-    $response->assertOk();
+test('visitors cannot open or change a profile', function () {
+    $this->get(route('profiles.edit'))->assertRedirect(route('login'));
+    $this->post(route('profiles.update'), ['username' => 'visitor'])->assertRedirect(route('login'));
 });
 
 test('profile information can be updated', function () {
     $user = User::factory()->create();
 
-    $response = $this
-        ->actingAs($user)
-        ->patch('/profile', [
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
-
-    $response
+    $this->actingAs($user)
+        ->post(route('profiles.update'), [
+            'username' => 'hassan',
+            'birthday' => '2000-01-31',
+            'bio' => 'I like running.',
+        ])
         ->assertSessionHasNoErrors()
-        ->assertRedirect('/profile');
+        ->assertRedirect(route('profiles.show', $user));
 
     $user->refresh();
 
-    $this->assertSame('Test User', $user->name);
-    $this->assertSame('test@example.com', $user->email);
-    $this->assertNull($user->email_verified_at);
+    expect($user->username)->toBe('hassan')
+        ->and($user->birthday->format('Y-m-d'))->toBe('2000-01-31')
+        ->and($user->bio)->toBe('I like running.');
 });
 
-test('email verification status is unchanged when the email address is unchanged', function () {
-    $user = User::factory()->create();
+test('a user can save the profile without changing the username', function () {
+    $user = User::factory()->create(['username' => 'hassan']);
 
-    $response = $this
-        ->actingAs($user)
-        ->patch('/profile', [
-            'name' => 'Test User',
-            'email' => $user->email,
-        ]);
+    $this->actingAs($user)
+        ->post(route('profiles.update'), ['username' => 'hassan', 'bio' => 'New bio'])
+        ->assertSessionHasNoErrors();
 
-    $response
-        ->assertSessionHasNoErrors()
-        ->assertRedirect('/profile');
-
-    $this->assertNotNull($user->refresh()->email_verified_at);
+    expect($user->refresh()->bio)->toBe('New bio');
 });
 
-test('user can delete their account', function () {
-    $user = User::factory()->create();
+test('more than one user can have no username', function () {
+    User::factory()->create(['username' => null]);
+    $user = User::factory()->create(['username' => 'hassan']);
 
-    $response = $this
-        ->actingAs($user)
-        ->delete('/profile', [
-            'password' => 'password',
-        ]);
+    $this->actingAs($user)
+        ->post(route('profiles.update'), ['username' => ''])
+        ->assertSessionHasNoErrors();
 
-    $response
-        ->assertSessionHasNoErrors()
-        ->assertRedirect('/');
-
-    $this->assertGuest();
-    $this->assertNull($user->fresh());
-});
-
-test('correct password must be provided to delete account', function () {
-    $user = User::factory()->create();
-
-    $response = $this
-        ->actingAs($user)
-        ->from('/profile')
-        ->delete('/profile', [
-            'password' => 'wrong-password',
-        ]);
-
-    $response
-        ->assertSessionHasErrorsIn('userDeletion', 'password')
-        ->assertRedirect('/profile');
-
-    $this->assertNotNull($user->fresh());
+    expect($user->refresh()->username)->toBeNull();
 });
