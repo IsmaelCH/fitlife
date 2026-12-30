@@ -15,14 +15,15 @@ class AdminUserSeeder extends Seeder
             throw new \RuntimeException('ADMIN_PASSWORD is missing in .env');
         }
 
-        User::updateOrCreate(
-            ['email' => 'admin@ehb.be'],
-            [
-                'name' => 'Administrator',
-                'username' => 'admin',
-                'is_admin' => true,
-                'password' => bcrypt($password),
-            ]
-        );
+        $admin = User::firstOrNew(['email' => 'admin@ehb.be']);
+        $admin->fill([
+            'name' => 'Administrator',
+            'username' => 'admin',
+            'password' => bcrypt($password),
+        ]);
+
+        // is_admin is not in $fillable, so we set it separately
+        $admin->is_admin = true;
+        $admin->save();
     }
 }
