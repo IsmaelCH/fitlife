@@ -41,6 +41,7 @@ Route::get('/contact', [ContactController::class, 'showForm'])
     ->name('contact.form');
 
 Route::post('/contact', [ContactController::class, 'submit'])
+    ->middleware('throttle:5,1,contact')
     ->name('contact.submit');
 
 Route::get('/profiles/{user}', [ProfileController::class, 'show'])
@@ -89,6 +90,7 @@ Route::middleware('auth')->group(function () {
         ->name('news.create');
     
     Route::post('/news', [NewsController::class, 'store'])
+        ->middleware('throttle:5,1,news')
         ->name('news.store');
     
     Route::delete('/news/{news}', [NewsController::class, 'destroy'])
