@@ -1,0 +1,31 @@
+rules:
+  - id: innerhtml-unescaped-value
+    # Blade files mix HTML, PHP and JavaScript, so the normal JavaScript rules
+    # skip them. This rule searches the plain text instead.
+    languages: [regex]
+    severity: WARNING
+    message: >-
+      A value is placed in innerHTML without escapeHtml(). If a user can choose
+      this value, the browser can run their code (stored XSS, CWE-79).
+      Use escapeHtml(value) or textContent.
+    metadata:
+      cwe: "CWE-79: Cross-site Scripting"
+      category: security
+    paths:
+      include:
+        - "*.blade.php"
+        - "*.js"
+      exclude:
+        - "public/build/"
+    pattern-either:
+      # 1. ${value} or "text" + value, inside an innerHTML statement.
+      #    The statement stops at the first line that ends with ";" and has the
+      #    same indentation as the first line. No such line: search the whole rest.
+      - patterns:
+          - pattern-inside: >-
+              (?m)^([ \t]*)(?=\S)[^\n]*\.innerHTML\s*\+?=(?!=)(?:[^\n]*;[ \t]*$|[\s\S]*?\n\1(?=\S)[^\n]*;[ \t]*$|[\s\S]*)
+          - pattern-either:
+              - pattern-regex: \$\{(?!\s*escapeHtml\()[^}`\n]*\}?
+              - pattern-regex: (?<=['"`])\s*\+\s*(?!escapeHtml\()[A-Za-z_$][\w.$]*
+      # 2. A variable directly: element.innerHTML = value;
+      - pattern-regex: \.innerHTML\s*\+?=(?!=)\s*(?!escapeHtml\()[A-Za-z_$][\w.$]*\s*;
