@@ -1,0 +1,37 @@
+name: Semgrep
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    runs-on: ubuntu-latest
+    env:
+      SEMGREP_SEND_METRICS: "off"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0 # the last step compares with the target branch
+
+      - name: Install Semgrep
+        run: pipx install semgrep==1.190.0
+
+      - name: Test our own rule
+        run: semgrep --test --config .semgrep/innerhtml.yaml tests/Semgrep/innerhtml.blade.php
+
+      - name: Standard rules (any result fails the check)
+        run: >-
+          semgrep scan --error
+          --config p/php --config p/javascript
+          --config p/owasp-top-ten --config p/secrets
+
+      - name: Our innerHTML rule, all results (only a list, never fails)
+        run: semgrep scan --config .semgrep/innerhtml.yaml
+
+      - name: Our innerHTML rule, new results in this pull request (fails the check)
+        run: >-
+          semgrep scan --error --config .semgrep/innerhtml.yaml
+          --baseline-commit ${{ github.event.pull_request.base.sha }}
