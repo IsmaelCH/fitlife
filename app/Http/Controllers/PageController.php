@@ -11,7 +11,7 @@ class PageController extends Controller
 {
     public function home()
     {
-        $latestNews = News::latest('published_at')->take(3)->get();
+        $latestNews = News::published()->latest('published_at')->take(3)->get();
         $faqCategories = FaqCategory::with('faqs')->orderBy('name')->get();
 
         return view('home', compact('latestNews', 'faqCategories'));

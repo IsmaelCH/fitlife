@@ -41,4 +41,25 @@ class News extends Model
         return $query->whereNotNull('published_at')
             ->where('published_at', '<=', now());
     }
+
+    // Everybody sees published news. The writer and the admin also see future news.
+    public function scopeVisibleTo($query, ?User $user)
+    {
+        if ($user?->is_admin) {
+            return $query;
+        }
+
+        return $query->where(function ($q) use ($user) {
+            $q->published();
+
+            if ($user) {
+                $q->orWhere('user_id', $user->id);
+            }
+        });
+    }
+
+    public function isVisibleTo(?User $user): bool
+    {
+        return static::visibleTo($user)->whereKey($this->id)->exists();
+    }
 }
