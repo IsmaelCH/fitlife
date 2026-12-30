@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Rules\NotAnotherUsersName;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -28,18 +29,21 @@ class AdminController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => ['required', 'string', 'max:255', new NotAnotherUsersName],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => 'required|string|min:8|confirmed',
             'is_admin' => 'sometimes|boolean',
         ]);
 
-        $user = User::create([
+        $user = new User([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => bcrypt($validated['password']),
-            'is_admin' => (bool) ($validated['is_admin'] ?? false),
         ]);
+
+        // is_admin is not in $fillable, so only this admin code can set it
+        $user->is_admin = (bool) ($validated['is_admin'] ?? false);
+        $user->save();
 
         if ($user->is_admin) {
             $this->logRoleChange($request, $user);

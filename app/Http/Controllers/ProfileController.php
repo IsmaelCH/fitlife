@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Rules\NotAnotherUsersName;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -34,7 +35,7 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         $validated = $request->validate([
-            'username' => 'nullable|string|max:255',
+            'username' => ['nullable', 'string', 'max:255', new NotAnotherUsersName($user->id)],
             'birthday' => 'nullable|date',
             'bio' => 'nullable|string|max:1000',
             'profile_photo' => 'nullable|image|max:2048',

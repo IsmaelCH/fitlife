@@ -18,7 +18,6 @@ class User extends Authenticatable
         'birthday',
         'bio',
         'profile_photo_path',
-        'is_admin',
     ];
 
     protected $hidden = [
