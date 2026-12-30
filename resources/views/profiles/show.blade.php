@@ -143,7 +143,7 @@
                                 
                                 @auth
                                     @if(auth()->user()->can('admin') || auth()->id() === $p->author_user_id || auth()->id() === $p->profile_user_id)
-                                        <form method="POST" action="{{ route('profiles.posts.destroy', $p) }}" onsubmit="return confirm('Delete this message?');" onclick="event.stopPropagation();">
+                                        <form method="POST" action="{{ route('profiles.posts.destroy', $p) }}" data-confirm="Delete this message?" data-stop-propagation>
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="text-xs text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 font-medium flex items-center gap-1 transition-colors">
@@ -177,7 +177,7 @@
         <div class="bg-white dark:bg-gray-900 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden border border-gray-200 dark:border-gray-700">
             <div class="sticky top-0 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 p-6 flex justify-between items-center z-10">
                 <h2 class="text-xl font-light text-gray-900 dark:text-white">Wall Post</h2>
-                <button onclick="closePostModal()" class="text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
+                <button type="button" id="closePostModalBtn" class="text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -222,7 +222,7 @@
         </div>
     </div>
 
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         let currentPostId = null;
 
         function escapeHtml(value) {
@@ -312,7 +312,7 @@
                                             ${comment.created_at_human}
                                         </time>
                                         ${comment.can_delete ? `
-                                            <button onclick="deleteComment(${comment.id})" class="text-xs text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 font-semibold flex items-center gap-1 hover:bg-red-50 dark:hover:bg-red-900/20 px-2 py-1 rounded transition-colors">
+                                            <button type="button" data-delete-comment="${comment.id}" class="text-xs text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 font-semibold flex items-center gap-1 hover:bg-red-50 dark:hover:bg-red-900/20 px-2 py-1 rounded transition-colors">
                                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                                 </svg>
@@ -384,11 +384,20 @@
             });
         }
 
+        document.getElementById('commentsList').addEventListener('click', function(e) {
+            const btn = e.target.closest('[data-delete-comment]');
+            if (btn) {
+                deleteComment(Number(btn.dataset.deleteComment));
+            }
+        });
+
         function closePostModal() {
             const modal = document.getElementById('postModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
+
+        document.getElementById('closePostModalBtn').addEventListener('click', closePostModal);
 
         // Cerrar modal al hacer clic fuera del contenido
         document.getElementById('postModal').addEventListener('click', function(e) {

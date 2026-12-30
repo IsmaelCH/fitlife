@@ -7,19 +7,15 @@
 
         <title>{{ config('app.name', 'Laravel') }}</title>
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
         <!-- Scripts -->
-        <script>
+        <script nonce="{{ Vite::cspNonce() }}">
             if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                 document.documentElement.classList.add('dark');
             } else {
                 document.documentElement.classList.remove('dark')
             }
         </script>
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @vite(['resources/css/fonts.css', 'resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans font-light text-gray-900 antialiased dark:bg-gray-900 dark:text-gray-100 transition-colors duration-300">
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-50 dark:bg-gray-900">

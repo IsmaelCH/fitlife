@@ -121,13 +121,13 @@
                 <h2 id="modalTitle" class="text-2xl font-light text-gray-900 dark:text-white"></h2>
                 <div class="flex items-center gap-3">
                     @auth
-                        <button id="deleteNewsBtn" onclick="openDeleteNewsModal()" class="hidden text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 transition-colors p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20">
+                        <button type="button" id="deleteNewsBtn" class="hidden text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 transition-colors p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                             </svg>
                         </button>
                     @endauth
-                    <button onclick="closeNewsModal()" class="text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
+                    <button type="button" id="closeNewsModalBtn" class="text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
@@ -206,7 +206,7 @@
                 Are you sure you want to delete this comment? This action cannot be undone.
             </p>
             <div class="flex gap-3 justify-end">
-                <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors font-light">
+                <button type="button" id="cancelDeleteBtn" class="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors font-light">
                     Cancel
                 </button>
                 <button id="confirmDeleteBtn" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors font-light">
@@ -231,7 +231,7 @@
                 Are you sure you want to delete this news post? This will also delete all comments. This action cannot be undone.
             </p>
             <div class="flex gap-3 justify-end">
-                <button onclick="closeDeleteNewsModal()" class="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors font-light">
+                <button type="button" id="cancelDeleteNewsBtn" class="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors font-light">
                     Cancel
                 </button>
                 <button id="confirmDeleteNewsBtn" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white transition-colors font-light">
@@ -241,7 +241,7 @@
         </div>
     </div>
 
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         let currentNewsId = null;
         const currentUserId = {!! auth()->id() ?? 'null' !!};
         const isAdmin = {{ auth()->check() && auth()->user()->is_admin ? 'true' : 'false' }};
@@ -340,7 +340,7 @@
             commentsList.innerHTML = comments.map(comment => {
                 const canDelete = currentUserId && (currentUserId === comment.user.id || isAdmin);
                 const deleteButton = canDelete ? `
-                    <button onclick="deleteComment(${comment.id})" class="text-xs text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 font-medium flex items-center gap-1 transition-colors">
+                    <button type="button" data-delete-comment="${comment.id}" class="text-xs text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 font-medium flex items-center gap-1 transition-colors">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                         </svg>
@@ -433,6 +433,15 @@
             openDeleteModal(commentId);
         }
 
+        document.getElementById('commentsList').addEventListener('click', function(e) {
+            const btn = e.target.closest('[data-delete-comment]');
+            if (btn) {
+                deleteComment(Number(btn.dataset.deleteComment));
+            }
+        });
+
+        document.getElementById('cancelDeleteBtn').addEventListener('click', closeDeleteModal);
+
         document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
             if (!commentToDelete) return;
             
@@ -478,6 +487,9 @@
             modal.classList.remove('flex');
         }
 
+        document.getElementById('deleteNewsBtn')?.addEventListener('click', openDeleteNewsModal);
+        document.getElementById('cancelDeleteNewsBtn').addEventListener('click', closeDeleteNewsModal);
+
         document.getElementById('confirmDeleteNewsBtn').addEventListener('click', function() {
             if (!currentNewsId) return;
             
@@ -518,6 +530,8 @@
             modal.classList.remove('flex');
             currentNewsId = null;
         }
+
+        document.getElementById('closeNewsModalBtn').addEventListener('click', closeNewsModal);
 
         // Cerrar modal al hacer clic fuera del contenido
         document.getElementById('newsModal').addEventListener('click', function(e) {
