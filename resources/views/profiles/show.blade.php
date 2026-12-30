@@ -225,6 +225,15 @@
     <script>
         let currentPostId = null;
 
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#039;');
+        }
+
         function openPostModal(postId) {
             currentPostId = postId;
             const modal = document.getElementById('postModal');
@@ -249,7 +258,7 @@
                 const initials = data.author.name.substring(0, 2).toUpperCase();
                 document.getElementById('modalAvatar').innerHTML = `
                     <div class="w-16 h-16 rounded-full bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center text-white font-bold text-xl shadow-lg ring-4 ring-orange-100 dark:ring-orange-900">
-                        ${initials}
+                        ${escapeHtml(initials)}
                     </div>
                 `;
                 
@@ -290,11 +299,11 @@
                     <div class="bg-gradient-to-r from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 rounded-xl p-4 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
                         <div class="flex gap-3">
                             <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white font-bold text-sm flex-shrink-0 shadow-md">
-                                ${initials}
+                                ${escapeHtml(initials)}
                             </div>
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between mb-2">
-                                    <span class="font-bold text-sm text-gray-900 dark:text-white">${comment.user.name}</span>
+                                    <span class="font-bold text-sm text-gray-900 dark:text-white">${escapeHtml(comment.user.name)}</span>
                                     <div class="flex items-center gap-3">
                                         <time class="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
                                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -312,7 +321,7 @@
                                         ` : ''}
                                     </div>
                                 </div>
-                                <p class="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">${comment.body}</p>
+                                <p class="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(comment.body)}</p>
                             </div>
                         </div>
                     </div>

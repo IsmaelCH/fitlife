@@ -246,6 +246,15 @@
         const currentUserId = {!! auth()->id() ?? 'null' !!};
         const isAdmin = {{ auth()->check() && auth()->user()->is_admin ? 'true' : 'false' }};
 
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#039;');
+        }
+
         function openNewsModal(newsId) {
             const modal = document.getElementById('newsModal');
             currentNewsId = newsId;
@@ -267,7 +276,7 @@
                 document.getElementById('modalMeta').innerHTML = `
                     <time class="font-medium">${data.published_at}</time>
                     <span>•</span>
-                    <span class="font-medium">${data.user.name}</span>
+                    <span class="font-medium">${escapeHtml(data.user.name)}</span>
                 `;
                 
                 if (data.image_path) {
@@ -344,19 +353,19 @@
                         <div class="flex gap-4">
                             <div class="flex-shrink-0">
                                 <div class="w-12 h-12 rounded-full bg-gray-900 dark:bg-white flex items-center justify-center text-white dark:text-gray-900 font-light text-sm shadow-md">
-                                    ${comment.user.name.substring(0, 2).toUpperCase()}
+                                    ${escapeHtml(comment.user.name.substring(0, 2).toUpperCase())}
                                 </div>
                             </div>
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between mb-2">
                                     <div class="flex items-center gap-2">
-                                        <span class="font-light text-gray-900 dark:text-white">${comment.user.name}</span>
+                                        <span class="font-light text-gray-900 dark:text-white">${escapeHtml(comment.user.name)}</span>
                                         <span class="text-gray-400 dark:text-gray-500">•</span>
                                         <time class="text-xs text-gray-500 dark:text-gray-400 font-light">${comment.created_at}</time>
                                     </div>
                                     ${deleteButton}
                                 </div>
-                                <p class="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap font-light">${comment.body}</p>
+                                <p class="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap font-light">${escapeHtml(comment.body)}</p>
                             </div>
                         </div>
                     </div>

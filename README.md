@@ -99,7 +99,7 @@ This project was developed as part of an assignment for Erasmus Hogeschool Bruss
 1. Clone the repository
 2. Install PHP dependencies: `composer install`
 3. Install Node dependencies: `npm install`
-4. Copy `.env.example` to `.env`
+4. Copy `.env.example` to `.env` and set `ADMIN_PASSWORD`
 5. Generate application key: `php artisan key:generate`
 6. Run migrations: `php artisan migrate`
 7. Seed database: `php artisan db:seed`
